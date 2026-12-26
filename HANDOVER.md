@@ -1,5 +1,18 @@
 # PartUp and partdown-conformance handover
 
+## Architecture, Error Model, and Periodic Plot Splines (post-0.2.7)
+
+Completed batched quality and capability work on `main`:
+- **Core bug fixes (#116–#123)**: `Model::try_measurements()`, `Solid::outer` count guard, tolerance-based float comparisons, atomic output extension/collision guards, watertight symbolically perturbed `sculpt::raster`, non-doubling expression spans, and `verify/` / `tools/` robustness fixes.
+- **Finish fallbacks and hub filleting (#126, #135)**: `reseamed_cylinder_union` for hub-parametrization-independent crowned-bar rounds and `Fallback::{NotApplicable, Applied, Rejected}` distinguishing pattern mismatch from domain rejections.
+- **Rust API & module architecture (#127, #130, #131)**: Removed `Deref` on `Model`/`Env`, `ParameterType::as_str()`, `#[non_exhaustive]` on `partup-ir` enums, `Send + Sync` `Env` (`Arc`/`AtomicUsize`), `Reader::snapshot`/`try_parse`, standard Rust 2018+ module layout with zero `#[path]` attributes and zero `parser -> eval/step` leaks (deferred `com` evaluation + `check_preamble` in `eval.rs`), cohesive submodule splits (`step/{util,support,finish}`, `eval/{frames,sculpt}`, `parser/{sculpt,selectors}`, `eval/planar/{gear,ellipse}`), shared geometry and sibling-file sandboxing helpers, and CWD-independent Python tooling with explicit 5 MiB fetch limit.
+- **Structured `partup::Error` (#125)**: Introduced `Error`, `ErrorKind`, `Location`, and `Result<T>` across all compiler stages; removed string-prefix parsing from `src/diagnostics.rs` and `tools/probe.rs` while keeping `springrep`/`haecceity` out of `partup::Error`'s public trait surface.
+- **Closed `spline(plot(...))` periodic centripetal cubics (#137)**: Added `Section::PeriodicSpline`, `spline(plot(...))` parsing (inline and let-bound), and `smooth::periodic_centripetal` (`α = 0.5` cyclic C² tridiagonal solver). See `tests/profile_forms.rs`.
+- **Exterior line-contact union (#113)**: `boolean_result` preserves both valid closed shells when `union` of externally touching solids (`Meeting::Touching`, zero shared volume and area) would otherwise emit a retraced planar slit wire. See `tests/m6.rs`. Multi-wall enclosed tangent cavities retain the existing export guard (`multiple_tangent_generators`).
+- **Remaining kernel / evidence boundaries**:
+  - `#49`: Remaining `pod_shell` multi-face lug termination, `cord_anchor` turning rolling-ball chain, and `rear_mount` nonplanar multi-face rolling endpoint require general vertex-blend / chain-continuation support in `springrep::blend`; keep explicit errors in `partup`.
+  - `#133`: On owner evidence hold — do not implement sheet-metal flanges without independently reviewed replacement evidence.
+
 ## PartUp 0.2.7
 
 Patch release from main through 489d6c8. See CHANGELOG.md for CLI, diagnostics, rendering and performance changes. The 0.3.0 milestone remains separate.
